@@ -611,6 +611,8 @@ h1 {
   .streak-grid { max-width: 385px; }
   .streak-graphic { gap: 10px; }
   .hour-grid { height: clamp(90px, 22vh, 146px); }
+  .scene-voice .waveform { height: clamp(59px, 11vh, 86px); }
+  .scene-voice .big-number { font-size: clamp(3.2rem, 11vw, 5rem); }
 }
 
 @media (max-height: 480px) and (min-width: 600px) {
