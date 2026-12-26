@@ -616,7 +616,9 @@ h1 {
 }
 
 @media (max-height: 480px) and (min-width: 600px) {
-  .topbar { padding-block: 4px; }
+  .topbar { grid-template-columns: minmax(100px, 1fr) minmax(0, 360px) minmax(65px, 1fr); padding-block: 4px; }
+  .topbar .steps { grid-column: 2; grid-row: 1; }
+  .topbar .position { grid-column: 3; grid-row: 1; }
   .stage { padding-block: 13px; }
   .scene:not(.scene-cover, .scene-finale) { width: 100%; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .scene:not(.scene-cover, .scene-finale) h1 { font-size: clamp(2.65rem, 6vw, 4.15rem); }
@@ -628,6 +630,8 @@ h1 {
   .calendar-graphic { width: min(75%, 230px); }
   .month { grid-template-rows: clamp(90px, 30vh, 165px) auto; }
   .streak-graphic { width: min(100%, 370px); }
+  .ranking .ranking-value { font-size: clamp(1.75rem, 4.7vw, 3rem); }
+  .ranking li, .summary div { padding-block: 8px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
