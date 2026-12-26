@@ -1,4 +1,8 @@
 import { stats } from './stats.js';
+import {
+  dashboard, emojiDetails, exchange, facts, initiativeDetails, num, ornament, percent, recordDetails,
+  sum, timeDetails, timelineDetails, totalDetails, updateColumn, voiceDetails, wordDetails,
+} from './details-view.js';
 
 const root = document.querySelector('#stories');
 const stage = document.querySelector('#stage');
@@ -14,17 +18,15 @@ const themeColor = document.querySelector('meta[name="theme-color"]');
 const formatNumber = new Intl.NumberFormat('ru-RU');
 const number = value => formatNumber.format(value);
 const pad = value => String(value).padStart(2, '0');
-const namesOfMonths = ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь', 'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'];
-const shortMonths = ['Янв', 'Фев', 'Мар', 'Апр', 'Май', 'Июн', 'Июл', 'Авг', 'Сен', 'Окт', 'Ноя', 'Дек'];
 const peakMonth = stats.months.indexOf(Math.max(...stats.months));
 const peakHour = stats.hours.indexOf(Math.max(...stats.hours));
 const voiceHours = Math.floor(stats.voice.seconds / 3600);
 const voiceMinutes = Math.floor((stats.voice.seconds % 3600) / 60);
 const colors = { wine: '#280d18', paper: '#f1ded5', rose: '#fed0cb', night: '#231521', red: '#a82942' };
 
-function heading(kicker, title, extra = '') {
+function heading(kicker, title) {
   return `<header class="slide-heading">
-    <p class="kicker">${kicker}</p><h1 tabindex="-1">${title}</h1>${extra}
+    <p class="kicker">${kicker}</p><h1 tabindex="-1">${title}</h1>
   </header>`;
 }
 
@@ -36,95 +38,29 @@ function graphicStat(value, label) {
   return `<p class="measure"><span class="big-number">${value}</span><span class="measure-label">${label}</span></p>`;
 }
 
-function chatGraphic() {
-  return `<div class="chat-graphic" aria-hidden="true"><div class="chat-orbit"></div>
-    <div class="bubble bubble-first"><i></i><i></i><i></i></div>
-    <div class="bubble bubble-second"><span>♥</span></div>
-  </div>`;
-}
-
-function startsGraphic() {
-  const { me, you } = stats.starts;
-  const ratio = (me / (me + you)) * 100;
-  return `<div class="starts-graphic">
-    <div class="starts-values">
-      <div><span class="big-number">${me}</span><span class="measure-label">я</span></div>
-      <div><span class="big-number">${you}</span><span class="measure-label">ты</span></div>
-    </div>
-    <div class="starts-bar" style="--mine: ${ratio}%" aria-hidden="true"><span></span><span></span></div>
-  </div>`;
-}
-
-function monthGraph() {
-  const maximum = stats.months[peakMonth];
-  const bars = stats.months.map((count, index) => {
-    const height = count / maximum * 100;
-    return `<button class="month" type="button" data-month="${index}" aria-pressed="${index === peakMonth}"
-      aria-label="${namesOfMonths[index]}, ${number(count)} сообщ." style="--value: ${height}%; --order: ${index}">
-      <span class="month-bar" aria-hidden="true"><i></i></span>
-      <span class="month-label" aria-hidden="true">${shortMonths[index]}</span>
-    </button>`;
-  }).join('');
-  return `<div class="month-chart">
-    <p class="chart-readout" id="chart-readout" aria-live="polite">
-      <span>${namesOfMonths[peakMonth]}</span><strong>${number(maximum)}</strong>
-    </p>
-    <div class="month-grid" aria-label="Количество сообщений по месяцам">${bars}</div>
-  </div>`;
-}
-
-function calendarGraphic() {
-  const dayCells = Array.from({ length: 34 }, (_, index) => {
-    const day = index - 2;
-    return day > 0
-      ? `<span${day === stats.record.day ? ' class="record-mark"' : ''}>${day}</span>`
-      : '<span></span>';
-  }).join('');
-  return `<div class="calendar-graphic" aria-hidden="true">
-    <div class="calendar-top"><span>Январь</span><span>2026</span></div>
-    <div class="calendar-grid">${dayCells}</div>
-  </div>`;
-}
-
 function streakGraphic() {
   const dots = Array.from({ length: stats.streak.days }, (_, index) =>
     `<i style="--order: ${index % 13}; --row: ${Math.floor(index / 13)}"></i>`).join('');
-  return `<div class="streak-graphic" aria-hidden="true">
-    <div class="streak-grid">${dots}</div>
-    <div class="streak-caption"><span>${stats.streak.from}</span><span>${stats.streak.to}</span></div>
+  return `<div class="detail-block streak-detail">
+    <figure class="streak-graphic">
+      <div class="streak-grid" aria-hidden="true">${dots}</div>
+      <figcaption class="streak-caption"><span>${stats.streak.from}</span><span>${stats.streak.to}</span></figcaption>
+    </figure>
+    ${facts([
+      [num(exchange.activeDays), 'дней с сообщениями за год'],
+      [num(exchange.periodDays - exchange.activeDays), 'дней без сообщений'],
+    ])}
   </div>`;
 }
 
-function hourGraph() {
-  const maximum = stats.hours[peakHour];
-  const bars = stats.hours.map((count, index) =>
-    `<i class="${index === peakHour ? 'peak' : ''}" style="--value: ${100 * count / maximum}%; --order: ${index}"></i>`).join('');
-  return `<div class="hour-chart" aria-hidden="true">
-    <div class="hour-grid">${bars}</div>
-    <div class="hour-labels"><span>00</span><span>06</span><span>12</span><span>18</span><span>23</span></div>
+function loveMeter() {
+  return `<div class="love-meter">
+    <div class="love-copy"><label for="love-range">Насколько сильно ты меня любишь?</label>
+      <output for="love-range" aria-hidden="true" id="love-value">50%</output></div>
+    <input id="love-range" type="range" min="0" max="100" step="1" value="50" aria-valuetext="50 процентов" style="--fill:50%">
+    <div class="love-scale" aria-hidden="true"><span>0%</span><span>100%</span></div>
+    <p class="love-result" role="status" id="love-result"></p>
   </div>`;
-}
-
-function ranking(entries, type) {
-  return `<ol class="ranking ranking-${type}">${entries.map(([value, count]) =>
-    `<li><span class="ranking-value">${value}</span><strong>${number(count)}</strong></li>`).join('')}</ol>`;
-}
-
-function waveform() {
-  const shape = [10, 16, 23, 50, 29, 65, 81, 46, 22, 38, 48, 77, 100, 57, 35, 83, 91, 62, 33, 54, 72, 39, 50, 26, 17, 10];
-  return `<div class="waveform" aria-hidden="true">${shape.map((height, index) =>
-    `<i style="--value: ${height}%; --order: ${index}"></i>`).join('')}</div>`;
-}
-
-function summary() {
-  const rows = [
-    [number(stats.total), 'сообщения'],
-    [number(stats.activeDays), 'дней на связи'],
-    [number(stats.streak.days), 'дня подряд'],
-    [number(stats.voice.count), 'голосовых'],
-  ];
-  return `<dl class="summary">${rows.map(([value, label]) =>
-    `<div><dt>${label}</dt><dd>${value}</dd></div>`).join('')}</dl>`;
 }
 
 const slides = [
@@ -145,35 +81,40 @@ const slides = [
     content: () => `<div class="slide-copy">
       ${heading('Вся переписка', 'Сколько мы <br>написали')}
       ${graphicStat(number(stats.total), 'сообщения')}
-      ${note(`Переписывались ${number(stats.activeDays)} дней.`)}
-    </div>${chatGraphic()}`,
+      ${facts([[num(Math.round(stats.total / exchange.periodDays)), 'сообщений в среднем за день'],
+        [percent(exchange.activeDays, exchange.periodDays), 'дней на связи']])}
+    </div>${totalDetails()}`,
   },
   {
     id: 'starts', theme: 'night', title: 'Кто писал первым?',
     content: () => `<div class="slide-copy">
       ${heading('Инициатива', 'Кто писал <br>первым?')}
+      ${graphicStat(num(stats.starts.me + stats.starts.you), 'раз начали разговор после паузы')}
       ${note(`Считаем, кто написал первым после паузы от ${stats.starts.gap} часов.`)}
-    </div>${startsGraphic()}`,
+    </div>${initiativeDetails()}`,
   },
   {
     id: 'timeline', theme: 'rose', title: 'Год по месяцам',
     content: () => `<div class="slide-copy">
       ${heading('Таймлайн', 'Год по <br>месяцам')}
-      ${note('Больше всего сообщений было в октябре. Декабрь посчитан по 26-е.')}
-    </div>${monthGraph()}`,
+      ${graphicStat(num(stats.months[peakMonth]), 'сообщений в октябре')}
+      ${note(`${percent(sum(stats.months.slice(9)), stats.total)} всей переписки пришлось на последние три месяца. Декабрь посчитан по 26-е.`)}
+    </div>${timelineDetails()}`,
   },
   {
     id: 'record', theme: 'red', title: 'Самый разговорчивый день',
     content: () => `<div class="slide-copy">
       ${heading('Рекорд дня', '26 января')}
       ${graphicStat(number(stats.record.count), 'сообщений за один день')}
-    </div>${calendarGraphic()}`,
+      ${note(`${num(sum(exchange.record.hours.slice(1, 3)))} из них отправили с часу до трёх ночи.`)}
+    </div>${recordDetails()}`,
   },
   {
     id: 'streak', theme: 'paper', title: 'Каждый день',
     content: () => `<div class="slide-copy">
       ${heading('Самая длинная серия', 'Каждый <br>день')}
       ${graphicStat(number(stats.streak.days), 'дня подряд на связи')}
+      ${note('Серия продолжалась до самого конца выгрузки.')}
     </div>${streakGraphic()}`,
   },
   {
@@ -182,50 +123,54 @@ const slides = [
       ${heading('Ритм переписки', 'Наш час')}
       ${graphicStat(`${pad(peakHour)}:00`, 'самый разговорчивый час')}
       ${note(`${number(stats.hours[peakHour])} сообщения с ${pad(peakHour)}:00 до ${pad(peakHour + 1)}:00 (UTC+3).`)}
-    </div>${hourGraph()}`,
+    </div>${timeDetails()}`,
   },
   {
     id: 'words', theme: 'paper', title: 'Наш словарь',
     content: () => `<div class="slide-copy">
       ${heading('Слова года', 'Наш словарь')}
-      ${note('Три знакомые фразы из переписки.')}
-    </div>${ranking(stats.words, 'words')}`,
+      ${graphicStat('151', 'раз написали «ахах»')}
+      ${note('И 150 из них были твоими.')}
+    </div>${wordDetails()}`,
   },
   {
     id: 'emoji', theme: 'rose', title: 'Эмоции в эмодзи',
     content: () => `<div class="slide-copy">
       ${heading('Настроение чата', 'Эмоции <br>в эмодзи')}
-      ${note('Самые частые эмодзи в тексте сообщений.')}
-    </div>${ranking(stats.emoji, 'emoji')}`,
+      ${graphicStat(num(stats.emoji[0][1]), 'красных сердечка в сообщениях')}
+      ${note('Зато все 262 котика отправила ты.')}
+      ${ornament('snowflake', 'emoji-ornament')}
+    </div>${emojiDetails()}`,
   },
   {
     id: 'voice', theme: 'wine', title: 'Услышать тебя',
     content: () => `<div class="slide-copy">
       ${heading('Голосовые', 'Услышать <br>тебя')}
       ${graphicStat(`${voiceHours}<small>ч</small> ${voiceMinutes}<small>мин</small>`, 'голоса за год')}
-      ${note(`Всего ${number(stats.voice.count)} голосовых.`)}
-    </div>${waveform()}`,
+      ${facts([[num(exchange.voiceMedian) + ' с', 'медиана голосового'],
+        [`${Math.floor(exchange.voiceLongest / 60)} мин ${exchange.voiceLongest % 60} с`, 'самое длинное голосовое']])}
+    </div>${voiceDetails()}`,
   },
   {
     id: 'summary', theme: 'paper', title: 'Наш 2026',
-    content: () => `<div class="slide-copy">
-      ${heading('Главное за год', 'Наш <br>2026')}
-    </div>${summary()}`,
+    content: () => dashboard(dashboardScope, dashboardPoints),
   },
   {
     id: 'finale', theme: 'wine', title: 'С Новым годом!',
     content: () => `<div class="final-copy">
       <h1 tabindex="-1">Я тебя очень сильно люблю, солнышко.</h1>
       <p>С Новым годом!</p>
-    </div>`,
+    </div>${loveMeter()}`,
   },
 ];
 
-const sceneDuration = 7200;
+const sceneDuration = 10500;
 const finalIndex = slides.length - 1;
 let current = -1;
 let playing = false;
 let timer;
+let dashboardScope = 'all';
+const dashboardPoints = {};
 
 const stepButtons = slides.map(({ title }, index) => {
   const button = document.createElement('button');
@@ -244,6 +189,35 @@ function snow() {
   ];
   return `<div class="snow">${flakes.map(([x, offset, duration], index) =>
     `<i style="--x: ${x}%; --delay: -${offset}s; --duration: ${duration}s; --size: ${2 + index % 4}px"></i>`).join('')}</div>`;
+}
+
+function stars() {
+  const positions = [[7, 23], [12, 72], [25, 16], [36, 83], [51, 10], [66, 73], [78, 20], [88, 65], [94, 29]];
+  return `<div class="festive-sparks">${positions.map(([x, y], index) =>
+    `<i style="--x:${x}%;--y:${y}%;--delay:${index * 0.39}s;--size:${10 + index % 4 * 4}px"></i>`).join('')}</div>`;
+}
+
+function confetti() {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  root.querySelector('.celebration')?.remove();
+  const display = document.createElement('div');
+  display.className = 'celebration';
+  display.setAttribute('aria-hidden', 'true');
+  const colors = ['#ffccaf', '#fff3df', '#ff819d', '#fab56b', '#e14270', '#e6d4ff'];
+
+  for (let index = 0; index < 60; index++) {
+    const piece = document.createElement('i');
+    const angle = index * 2.39996;
+    const radius = 145 + (index * 27 % 275);
+    piece.style.setProperty('--dx', `${Math.cos(angle) * radius}px`);
+    piece.style.setProperty('--dy', `${Math.sin(angle) * radius}px`);
+    piece.style.setProperty('--turn', `${130 + index * 17 % 570}deg`);
+    piece.style.setProperty('--delay', `${index % 7 * 22}ms`);
+    piece.style.setProperty('--piece', colors[index % colors.length]);
+    display.append(piece);
+  }
+  root.append(display);
+  setTimeout(() => display.remove(), 2200);
 }
 
 function updateTimer() {
@@ -279,7 +253,8 @@ function showSlide(index, { writeHash = true } = {}) {
   root.dataset.direction = changeDirection;
   themeColor.content = colors[slide.theme];
   stage.innerHTML = `<section class="scene scene-${slide.id}">${slide.content()}</section>`;
-  backdrop.innerHTML = slide.id === 'finale' ? snow() : '';
+  root.querySelector('.celebration')?.remove();
+  backdrop.innerHTML = stars() + (['cover', 'finale'].includes(slide.id) ? snow() : '');
 
   stepButtons.forEach((button, step) => {
     button.classList.toggle('seen', step < index);
@@ -299,6 +274,7 @@ function showSlide(index, { writeHash = true } = {}) {
   if (writeHash && from >= 0) {
     history.replaceState(null, '', index ? `#slide-${index + 1}` : location.pathname + location.search);
   }
+  if (window.scrollY > 0) window.scrollTo(0, 0);
   if (preserveStageFocus || (!index && (document.activeElement === previous || document.activeElement === next))) {
     stage.querySelector('h1')?.focus({ preventScroll: true });
   }
@@ -322,18 +298,46 @@ stage.addEventListener('click', event => {
     showSlide(1);
     return;
   }
-  const month = event.target.closest('[data-month]');
-  if (!month) return;
-  const selected = Number(month.dataset.month);
-  stage.querySelectorAll('[data-month]').forEach(button => button.setAttribute('aria-pressed', String(button === month)));
-  const readout = stage.querySelector('#chart-readout');
-  readout.firstElementChild.textContent = namesOfMonths[selected];
-  readout.lastElementChild.textContent = number(stats.months[selected]);
+  const filter = event.target.closest('[data-scope-filter]');
+  if (filter && filter.dataset.scopeFilter !== dashboardScope) {
+    setPlayback(false);
+    dashboardScope = filter.dataset.scopeFilter;
+    stage.querySelector('[data-dashboard]').outerHTML = dashboard(dashboardScope, dashboardPoints);
+    stage.querySelector(`[data-scope-filter="${dashboardScope}"]`).focus({ preventScroll: true });
+    return;
+  }
+  const point = event.target.closest('[data-chart][data-point]');
+  if (point) {
+    setPlayback(false);
+    if (point.dataset.chart !== 'timeline') {
+      dashboardPoints[point.dataset.chart] = Number(point.dataset.point);
+    }
+    updateColumn(point);
+  }
+});
+
+stage.addEventListener('input', event => {
+  if (event.target.id !== 'love-range') return;
+  const range = event.target;
+  const meter = range.closest('.love-meter');
+  const result = meter.querySelector('#love-result');
+  const reached = Number(range.value) === 100;
+  const alreadyReached = meter.classList.contains('love-reached');
+  range.style.setProperty('--fill', `${range.value}%`);
+  range.setAttribute('aria-valuetext', `${range.value}%`);
+  meter.querySelector('#love-value').value = `${range.value}%`;
+  meter.classList.toggle('love-reached', reached);
+  if (reached && !alreadyReached) {
+    result.textContent = 'Я тебя тоже!';
+    confetti();
+  } else if (!reached && alreadyReached) {
+    result.textContent = '';
+  }
 });
 
 let touchStart;
 stage.addEventListener('touchstart', event => {
-  if (event.touches.length !== 1 || event.target.closest('button')) {
+  if (event.touches.length !== 1 || event.target.closest('button, input, label')) {
     touchStart = undefined;
     return;
   }
@@ -353,10 +357,17 @@ stage.addEventListener('touchend', event => {
 stage.addEventListener('touchcancel', () => { touchStart = undefined; }, { passive: true });
 
 document.addEventListener('keydown', event => {
-  if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+  if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || event.target instanceof HTMLInputElement) return;
   if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
     event.preventDefault();
-    showSlide(current + (event.key === 'ArrowRight' ? 1 : -1));
+    const direction = event.key === 'ArrowRight' ? 1 : -1;
+    if (event.target.matches('button[data-point]')) {
+      const sibling = direction === 1 ? event.target.nextElementSibling : event.target.previousElementSibling;
+      sibling?.focus({ preventScroll: true });
+      sibling?.click();
+      return;
+    }
+    showSlide(current + direction);
   }
 });
 document.addEventListener('visibilitychange', updateTimer);
