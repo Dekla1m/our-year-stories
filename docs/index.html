@@ -2,14 +2,42 @@
 <html lang="ru">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="robots" content="noindex">
-  <title>Итоги для пары</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#280d18">
+  <meta name="description" content="Наш 2026 в переписке. Двенадцать сторис для двоих.">
+  <title>Итоги для пары — наш 2026</title>
+  <link rel="icon" href="./assets/heart.png" type="image/png">
+  <link rel="preload" href="./assets/cover.webp" as="image" fetchpriority="high">
+  <link rel="stylesheet" href="./stories.css">
+  <script src="./stories.js" type="module"></script>
 </head>
 <body>
-  <main>
-    <h1>Итоги для пары</h1>
-    <p>Скоро здесь появится история года.</p>
-  </main>
+  <div class="stories" id="stories" data-scene="cover" data-theme="wine">
+    <div class="backdrop" id="backdrop" aria-hidden="true"></div>
+    <header class="topbar frame">
+      <a class="brand" href="#slide-1"><span aria-hidden="true">♥</span> Наш 2026</a>
+      <nav class="steps" id="steps" aria-label="Слайды"></nav>
+      <div class="position" id="position" aria-hidden="true">01 / 12</div>
+    </header>
+    <main class="stage frame" id="stage"></main>
+    <footer class="controls frame">
+      <button class="button button-quiet" id="playback" type="button" aria-label="Автопоказ" aria-pressed="false">
+        <span class="playback-icon" aria-hidden="true"></span>
+        <span class="playback-label">Автопоказ</span>
+      </button>
+      <p class="cover-period">1 января — 26 декабря</p>
+      <div class="arrows">
+        <button class="button button-quiet previous" id="previous" type="button" aria-label="Предыдущий слайд">
+          <span class="arrow" aria-hidden="true">←</span>
+        </button>
+        <button class="button button-primary" id="next" type="button">
+          Дальше <span class="arrow" aria-hidden="true">→</span>
+        </button>
+      </div>
+    </footer>
+    <div class="sr-only" id="announcement" role="status" aria-atomic="true"></div>
+  </div>
+  <noscript><p class="no-script">Включи JavaScript, чтобы посмотреть сторис.</p></noscript>
 </body>
 </html>
