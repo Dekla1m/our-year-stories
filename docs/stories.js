@@ -143,7 +143,7 @@ const slides = [
   {
     id: 'total', theme: 'paper', title: 'Сколько мы написали',
     content: () => `<div class="slide-copy">
-      ${heading('Вся переписка', 'Сколько мы<br>написали')}
+      ${heading('Вся переписка', 'Сколько мы <br>написали')}
       ${graphicStat(number(stats.total), 'сообщения')}
       ${note(`Переписывались ${number(stats.activeDays)} дней.`)}
     </div>${chatGraphic()}`,
@@ -151,14 +151,14 @@ const slides = [
   {
     id: 'starts', theme: 'night', title: 'Кто писал первым?',
     content: () => `<div class="slide-copy">
-      ${heading('Инициатива', 'Кто писал<br>первым?')}
+      ${heading('Инициатива', 'Кто писал <br>первым?')}
       ${note(`Считаем, кто написал первым после паузы от ${stats.starts.gap} часов.`)}
     </div>${startsGraphic()}`,
   },
   {
     id: 'timeline', theme: 'rose', title: 'Год по месяцам',
     content: () => `<div class="slide-copy">
-      ${heading('Таймлайн', 'Год по<br>месяцам')}
+      ${heading('Таймлайн', 'Год по <br>месяцам')}
       ${note('Больше всего сообщений было в октябре. Декабрь посчитан по 26-е.')}
     </div>${monthGraph()}`,
   },
@@ -172,7 +172,7 @@ const slides = [
   {
     id: 'streak', theme: 'paper', title: 'Каждый день',
     content: () => `<div class="slide-copy">
-      ${heading('Самая длинная серия', 'Каждый<br>день')}
+      ${heading('Самая длинная серия', 'Каждый <br>день')}
       ${graphicStat(number(stats.streak.days), 'дня подряд на связи')}
     </div>${streakGraphic()}`,
   },
@@ -194,14 +194,14 @@ const slides = [
   {
     id: 'emoji', theme: 'rose', title: 'Эмоции в эмодзи',
     content: () => `<div class="slide-copy">
-      ${heading('Настроение чата', 'Эмоции<br>в эмодзи')}
+      ${heading('Настроение чата', 'Эмоции <br>в эмодзи')}
       ${note('Самые частые эмодзи в тексте сообщений.')}
     </div>${ranking(stats.emoji, 'emoji')}`,
   },
   {
     id: 'voice', theme: 'wine', title: 'Услышать тебя',
     content: () => `<div class="slide-copy">
-      ${heading('Голосовые', 'Услышать<br>тебя')}
+      ${heading('Голосовые', 'Услышать <br>тебя')}
       ${graphicStat(`${voiceHours}<small>ч</small> ${voiceMinutes}<small>мин</small>`, 'голоса за год')}
       ${note(`Всего ${number(stats.voice.count)} голосовых.`)}
     </div>${waveform()}`,
@@ -209,7 +209,7 @@ const slides = [
   {
     id: 'summary', theme: 'paper', title: 'Наш 2026',
     content: () => `<div class="slide-copy">
-      ${heading('Главное за год', 'Наш<br>2026')}
+      ${heading('Главное за год', 'Наш <br>2026')}
     </div>${summary()}`,
   },
   {

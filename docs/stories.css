@@ -59,6 +59,7 @@ p, h1, ol, dl, dd { margin: 0; }
   --safe-right: max(var(--pad), env(safe-area-inset-right));
   position: relative;
   isolation: isolate;
+  overflow-x: clip;
   display: grid;
   grid-template-rows: auto minmax(0, 1fr) auto;
   min-height: 100vh;
@@ -250,6 +251,7 @@ h1 {
   letter-spacing: -.08em;
   line-height: .96;
   text-wrap: balance;
+  overflow-wrap: anywhere;
 }
 
 .cover-copy h1 { font-size: clamp(4.5rem, 10.1vw, 10.4rem); line-height: .8; }
@@ -608,6 +610,7 @@ h1 {
   .ranking li, .summary div { padding-block: 9px; }
   .streak-grid { max-width: 385px; }
   .streak-graphic { gap: 10px; }
+  .hour-grid { height: clamp(90px, 22vh, 146px); }
 }
 
 @media (max-height: 480px) and (min-width: 600px) {
